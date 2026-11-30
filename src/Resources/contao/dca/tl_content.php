@@ -190,7 +190,7 @@ class checkSchmuck extends \Contao\Backend {
     $objPicElement=$gch->getPicture($varValue);
     if ($objPicElement === null){
         //throw new Exception(sprintf($GLOBALS['TL_LANG'][$strName]['no_image'], $varValue));  
-        $varValue="bitte richtigen bildnamen eingeben";     
+        // A missing image must never replace the article name while loading.
       //$this->schmuckartikelname=$varValue;
     } else {
       // schmuckartikelname merken
@@ -217,8 +217,7 @@ class checkSchmuck extends \Contao\Backend {
     $gch=new Pbdkn\ContaoBesslichschmuck\Resources\contao\classes\GC_Helper();
     $objPicElement=$gch->getPicture($varValue);
     if ($objPicElement === null) { 
-      $retVal="";     // keinen wert speichern
-      return $retval;
+      throw new \RuntimeException('Kein Gallery-Creator-Bild zum Schmuckartikel „'.$varValue.'“ gefunden. Der Artikelname wurde nicht geändert.');
     } 
     
     if(!empty($objPicElement['uuid'])){   // uuid des namens der Bilddatei merken wird dann beim save in singleSRC uebernommen
