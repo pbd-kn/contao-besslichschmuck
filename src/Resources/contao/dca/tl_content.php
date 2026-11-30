@@ -389,12 +389,10 @@ class schmuckartikel extends Contao\TextField
         $imgpath="Kein Image Pfad vorhanden";
         $txt .= "<div><table style='border-collapse: collapse'>";
         $varValue =  $this->varValue;
-System::log("PBD besslich tl_content.php generate $varValue", __METHOD__, TL_GENERAL); 
 
         $gch=new Pbdkn\ContaoBesslichschmuck\Resources\contao\classes\GC_Helper();
         $objPicElement=$gch->getPicture($varValue);
         if ($objPicElement === null){
-System::log("PBD besslich tl_content.php generate picelement NULL", __METHOD__, TL_GENERAL); 
           $varValue="";
         } else {
           $imgpath = $objPicElement['path'];
