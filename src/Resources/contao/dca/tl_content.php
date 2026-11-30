@@ -381,6 +381,11 @@ class schmuckartikel extends Contao\TextField
     }     
     public function generate()
     {
+      // Empty names must still render an editable input. Previously the entire
+      // output was inside the non-empty-value branch and returned nothing here.
+      if ((string)$this->varValue === '') {
+        return parent::generate();
+      }
       $txt="";
       if ($this->varValue != "") {              // aus Contao\Textfield  
         // validiere den Weet
