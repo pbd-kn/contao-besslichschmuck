@@ -448,7 +448,8 @@ class schmuckartikel extends Contao\TextField
          
         $txt .= "</table>";
       }
-      return  $txt;
+      // Keep the standard editable text input, including when the value is empty.
+      return parent::generate().$txt;
 
     }
   }
