@@ -424,7 +424,7 @@ class schmuckartikel extends Contao\TextField
 */
       // Aufbau des Ergebnisses
       // schmuckartikel
-      $txt = parent::generate();
+      $txt = '';
       if ($this->varValue != "" && $objPicElement !== null) {
         $tdstyle= "style='border: 1px solid #dddddd;text-align:left;padding:2px;'";
         // Bild ausgeben
