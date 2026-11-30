@@ -21,7 +21,7 @@ class GC_Helper extends \contao\System
   public function getPicture ($name) {
 //\System::log("PBD Besslich getPicture name $name", __METHOD__, TL_GENERAL);
     if(empty($name)||strlen($name)==0) return null;
-    $this->import('Database');
+
     $pictures=GalleryCreatorPicturesModel::findAll();
 //\System::log("PBD Besslich pictures array len: ".count($pictures), __METHOD__, TL_GENERAL);
     foreach ($pictures as $k=>$value)

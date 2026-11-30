@@ -6,6 +6,7 @@
 use Markocupic\GalleryCreatorBundle\Model\GalleryCreatorAlbumsModel;
 use Contao\Message;
 use Contao\System;
+use Contao\DataContainer;
 use Pbdkn\ContaoBesslichschmuck\Util\BesslichUtil;
 
 /**
