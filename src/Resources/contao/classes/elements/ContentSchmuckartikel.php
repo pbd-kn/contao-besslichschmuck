@@ -68,28 +68,9 @@ class ContentSchmuckartikel extends \Contao\ContentElement
     //\System::log('PBD Besslich Artikel compile gerufen singleSrc path ' . checkSchmuck::$schmuckpath , __METHOD__, TL_GENERAL);
         $this->strTemplate          = 'be_wildcard';
         $this->Template             = new \Contao\BackendTemplate($this->strTemplate);
-        $imgtxt="";
-        $gch=new GC_Helper();
-        $objPicElement=$gch->getPicture($this->schmuckartikelname);
+        // Contao 5 escapes the wildcard as plain text; keep the list label textual.
+        $this->Template->wildcard = (string)$this->schmuckartikelname;
 
-        $wi = "";
-        
-        if ($objPicElement !== null) {
-		  $path = $objPicElement['path'];
-          $imgtxt .= "Schmuckartikel: " . $this->schmuckartikelname . "<br>";
-          $imgtxt .= "Pfad: $path<br>";
-          $objAlbumlement = GalleryCreatorAlbumsModel::findOneBy('id',$objPicElement['pid']);
-          if ($objAlbumlement !== null) {
-            $imgtxt .=  "Album: " .  $objAlbumlement->name . "<br>";
-          } else {
-            $imgtxt .= "kein Album da pid " . $objPicElement->pid . "<br>";
-          }
-          $wi .= "<img src='$path' width='50px' height='50px' style='float:left'></img>";
-          $wi .= "<span style='float:left;padding-left: 10px;'>$imgtxt</span>";
-		} else {
-          $wi .= $this->Template->wildcard   = "<strong> !!! Kein Bild vorhanden</strong><br>";
-        }
-        $this->Template->wildcard   = $wi;
     }
  
     /**

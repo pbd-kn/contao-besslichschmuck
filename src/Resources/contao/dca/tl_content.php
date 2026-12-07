@@ -6,6 +6,7 @@
 use Markocupic\GalleryCreatorBundle\Model\GalleryCreatorAlbumsModel;
 use Contao\Message;
 use Contao\System;
+use Contao\DataContainer;
 use Pbdkn\ContaoBesslichschmuck\Util\BesslichUtil;
 
 /**
@@ -189,7 +190,7 @@ class checkSchmuck extends \Contao\Backend {
     $objPicElement=$gch->getPicture($varValue);
     if ($objPicElement === null){
         //throw new Exception(sprintf($GLOBALS['TL_LANG'][$strName]['no_image'], $varValue));  
-        $varValue="bitte richtigen bildnamen eingeben";     
+        // A missing image must never replace the article name while loading.
       //$this->schmuckartikelname=$varValue;
     } else {
       // schmuckartikelname merken
@@ -216,8 +217,7 @@ class checkSchmuck extends \Contao\Backend {
     $gch=new Pbdkn\ContaoBesslichschmuck\Resources\contao\classes\GC_Helper();
     $objPicElement=$gch->getPicture($varValue);
     if ($objPicElement === null) { 
-      $retVal="";     // keinen wert speichern
-      return $retval;
+      throw new \RuntimeException('Kein Gallery-Creator-Bild zum Schmuckartikel „'.$varValue.'“ gefunden. Der Artikelname wurde nicht geändert.');
     } 
     
     if(!empty($objPicElement['uuid'])){   // uuid des namens der Bilddatei merken wird dann beim save in singleSRC uebernommen
@@ -381,6 +381,11 @@ class schmuckartikel extends Contao\TextField
     }     
     public function generate()
     {
+      // Empty names must still render an editable input. Previously the entire
+      // output was inside the non-empty-value branch and returned nothing here.
+      if ((string)$this->varValue === '') {
+        return parent::generate();
+      }
       $txt="";
       if ($this->varValue != "") {              // aus Contao\Textfield  
         // validiere den Weet
@@ -388,12 +393,10 @@ class schmuckartikel extends Contao\TextField
         $imgpath="Kein Image Pfad vorhanden";
         $txt .= "<div><table style='border-collapse: collapse'>";
         $varValue =  $this->varValue;
-System::log("PBD besslich tl_content.php generate $varValue", __METHOD__, TL_GENERAL); 
 
         $gch=new Pbdkn\ContaoBesslichschmuck\Resources\contao\classes\GC_Helper();
         $objPicElement=$gch->getPicture($varValue);
         if ($objPicElement === null){
-System::log("PBD besslich tl_content.php generate picelement NULL", __METHOD__, TL_GENERAL); 
           $varValue="";
         } else {
           $imgpath = $objPicElement['path'];
@@ -426,7 +429,7 @@ System::log("PBD besslich tl_content.php generate picelement NULL", __METHOD__, 
 */
       // Aufbau des Ergebnisses
       // schmuckartikel
-      $txt = parent::generate();
+      $txt = '';
       if ($this->varValue != "" && $objPicElement !== null) {
         $tdstyle= "style='border: 1px solid #dddddd;text-align:left;padding:2px;'";
         // Bild ausgeben
@@ -450,7 +453,8 @@ System::log("PBD besslich tl_content.php generate picelement NULL", __METHOD__, 
          
         $txt .= "</table>";
       }
-      return  $txt;
+      // Keep the standard editable text input, including when the value is empty.
+      return parent::generate().$txt;
 
     }
   }

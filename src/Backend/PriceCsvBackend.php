@@ -8,6 +8,7 @@ use Contao\System;
 use Contao\CoreBundle\Exception\AccessDeniedException;
 use Pbdkn\ContaoBesslichschmuck\Util\PriceCsvImport;
 use Pbdkn\ContaoBesslichschmuck\Util\WebsiteCsvFiles;
+use Pbdkn\ContaoBesslichschmuck\Util\PriceOdsReader;
 use Symfony\Component\Security\Csrf\CsrfToken;
 final class PriceCsvBackend extends BackendModule
 {
@@ -17,12 +18,16 @@ final class PriceCsvBackend extends BackendModule
         if (!BackendUser::getInstance()->isAdmin) { throw new AccessDeniedException('Der Preislistenimport ist nur für Administratoren verfügbar.'); }
         $container = System::getContainer();
         $request = $container->get('request_stack')->getCurrentRequest();
+        if ($request->isMethod('POST')) {
+            error_log('Heike ODS preview: POST received; form='.(string)$request->request->get('FORM_SUBMIT', 'missing'));
+        }
         $session = $request->getSession();
         $csrf = $container->get('contao.csrf.token_manager');
         $import = new PriceCsvImport($container->get('database_connection'));
         $projectDir = $container->getParameter('kernel.project_dir');
         $csvFiles = WebsiteCsvFiles::listing($projectDir);
         $selectedFile = (string)$request->request->get('csv_path', '');
+        $odsRange = (string)$request->request->get('ods_range', PriceOdsReader::RANGE);
         $preview = null; $message = $error = '';
         if ($request->isMethod('POST') && $request->request->get('FORM_SUBMIT') === 'heike_price_csv') {
             $token = $request->request->get('REQUEST_TOKEN');
@@ -36,14 +41,44 @@ final class PriceCsvBackend extends BackendModule
                     $message = $count.' Datensätze importiert und veröffentlicht. Die neue Preisliste ist sofort für die Website verfügbar.';
                 } else {
                     $session->remove('heike_price_csv_preview');
-                    $contents = WebsiteCsvFiles::read($projectDir, $selectedFile);
-                    $preview = $import->preview($contents, (string)$request->request->get('mode'), (string)$request->request->get('delimiter', 'auto'));
+                    $upload = $request->files->get('price_file');
+                    if ($upload !== null && $selectedFile !== '') {
+                        throw new \RuntimeException('Bitte entweder eine lokale Datei oder eine Serverdatei auswählen.');
+                    }
+                    if ($upload !== null) {
+                        if (!$upload instanceof \Symfony\Component\HttpFoundation\File\UploadedFile || !$upload->isValid()) {
+                            throw new \RuntimeException('Die Datei konnte nicht übertragen werden. Bitte die Upload-Größenbegrenzung des Servers prüfen.');
+                        }
+                        $extension = strtolower(pathinfo($upload->getClientOriginalName(), PATHINFO_EXTENSION));
+                        if (!in_array($extension, ['csv', 'ods'], true)) {
+                            throw new \RuntimeException('Bitte eine CSV- oder ODS-Datei auswählen.');
+                        }
+                        if ($upload->getSize() > 5242880) {
+                            throw new \RuntimeException('Die Datei darf höchstens 5 MB groß sein.');
+                        }
+                        $contents = file_get_contents($upload->getPathname());
+                        if ($contents === false) { throw new \RuntimeException('Die übertragene Datei ist nicht lesbar.'); }
+                        $selectedFile = basename(str_replace('\\', '/', $upload->getClientOriginalName()));
+                    } else {
+                        $contents = WebsiteCsvFiles::read($projectDir, $selectedFile);
+                    }
+                    $ods = null;
+                    if (strtolower(pathinfo($selectedFile, PATHINFO_EXTENSION)) === 'ods') {
+                        $ods = PriceOdsReader::read($contents, $odsRange);
+                        $contents = $ods['csv'];
+                    }
+                    $preview = $import->preview($contents, (string)$request->request->get('mode'), $ods ? ';' : (string)$request->request->get('delimiter', 'auto'));
+                    $preview['articleRows'] = $ods['articleRows'] ?? [];
+                    $preview['odsRange'] = $ods['range'] ?? '';
+                    $preview['odsWarnings'] = $ods['warnings'] ?? [];
                     $preview['sourceFile'] = $selectedFile;
                     $nonce = bin2hex(random_bytes(16));
                     $session->set('heike_price_csv_preview', ['nonce'=>$nonce,'plan'=>$preview]);
                 }
-            } catch (\Throwable $e) { $error=$e->getMessage(); $session->remove('heike_price_csv_preview'); }
+            } catch (\Throwable $e) { error_log('Heike ODS preview error: '.$e->getMessage()); $error=$e->getMessage(); $session->remove('heike_price_csv_preview'); }
         }
+        $this->Template->importStatus = $request->isMethod('POST') ? ('Anfrage empfangen. Formular: '.(string)$request->request->get('FORM_SUBMIT', 'fehlt').'. Vorschau: '.($preview ? count($preview['rows']).' Einträge' : 'nicht erstellt').($error ? '. Fehler: '.$error : '')) : 'Bereit für die Vorschau (Version ODS-3).';
+        $this->Template->odsRange = $odsRange;
         $this->Template->csvFiles = $csvFiles;
         $this->Template->selectedFile = $selectedFile;
         $this->Template->preview = $preview;
