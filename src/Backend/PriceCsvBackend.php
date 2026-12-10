@@ -68,6 +68,11 @@ final class PriceCsvBackend extends BackendModule
                         $contents = $ods['csv'];
                     }
                     $preview = $import->preview($contents, (string)$request->request->get('mode'), $ods ? ';' : (string)$request->request->get('delimiter', 'auto'));
+                    if ($ods !== null) {
+                        foreach ($preview['skipped'] as $index => $skip) {
+                            $preview['skipped'][$index]['odsRow'] = $ods['sourceRows'][$skip['record'] - 1];
+                        }
+                    }
                     $preview['articleRows'] = $ods['articleRows'] ?? [];
                     $preview['odsRange'] = $ods['range'] ?? '';
                     $preview['odsWarnings'] = $ods['warnings'] ?? [];

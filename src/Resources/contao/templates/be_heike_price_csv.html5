@@ -84,7 +84,17 @@
 <p>Aktualisieren: <?= (int)($plan['updatedCount'] ?? 0) ?> · Neu: <?= (int)($plan['insertedCount'] ?? count($plan['rows'])) ?> · Unverändert: <?= (int)($plan['unchangedCount'] ?? 0) ?></p><div class="hi-stats"><span><strong><?= (int)$plan['oldCount'] ?></strong>Bisherige Einträge</span><span><strong><?= count($plan['rows']) ?></strong>Aus der Datei übernehmen</span><span><strong><?= ($plan['insertedCount'] ?? count($plan['rows']))+($plan['mode']==='append'?$plan['oldCount']:0) ?></strong>Einträge nach dem Import</span></div>
 <?php if ($plan['duplicateNames']): ?><details><summary><?= count($plan['duplicateNames']) ?> mehrfach vorkommende Artikelbezeichnungen</summary><ul><?php foreach ($plan['duplicateNames'] as $article): ?><li><?= $escape($article) ?><?php if (!empty($plan['articleRows'][$article])): ?> — ODS-Zeilen: <?= $escape(implode(', ', $plan['articleRows'][$article])) ?><?php if ($plan['mode'] === 'replace'): ?> — Für den Einzelpreisabruf wird ODS-Zeile <?= (int)$plan['articleRows'][$article][0] ?> verwendet.<?php else: ?> — Erste neue Variante: ODS-Zeile <?= (int)$plan['articleRows'][$article][0] ?>. Vorhandene Datensätze werden mit den Werten der ersten Quellzeile verglichen und bei Abweichungen aktualisiert.<?php endif; ?><?php endif; ?></li><?php endforeach; ?></ul><p>Beim Aktualisieren gilt bei mehrfachen Zeilen in der Datei die erste Variante. Alle vorhandenen Datensätze dieses Artikels werden auf abweichende Werte geprüft. Beim Ersetzen werden alle Varianten übernommen. Der Hinweis zur Zeile bezeichnet die Auswahl beim Einzelpreisabruf.</p></details><?php endif; ?>
 <?php if ($plan['ignored']): ?><details><summary><?= count($plan['ignored']) ?> zusätzliche Spalten werden ignoriert</summary><p><?= $escape(implode(', ', $plan['ignored'])) ?></p></details><?php endif; ?>
-<?php if ($plan['skipped']): ?><p class="hi-note"><?= count($plan['skipped']) ?> von <?= (int)$plan['csvCount'] ?> Datenzeilen werden ausgelassen, weil Artikel, Kategorie oder Subkategorie fehlen.</p><details><summary>Ausgelassene Datensätze anzeigen</summary><ul><?php foreach ($plan['skipped'] as $skip): ?><li>Datensatz <?= (int)$skip['record'] ?>: <?= $escape(implode(', ', $skip['missing'])) ?> fehlt.</li><?php endforeach; ?></ul></details><?php endif; ?>
+<?php if ($plan['skipped']): ?>
+    <p class="hi-note"><?= count($plan['skipped']) ?> von <?= (int)$plan['csvCount'] ?> Datenzeilen werden ausgelassen, weil Artikel, Kategorie oder Subkategorie fehlen.</p>
+    <details>
+        <summary>Ausgelassene Datensätze anzeigen</summary>
+        <ul>
+            <?php foreach ($plan['skipped'] as $skip): ?>
+                <li><?= isset($skip['odsRow']) ? 'ODS-Zeile '.(int)$skip['odsRow'] : 'Datensatz '.(int)$skip['record'] ?>: <?= $escape(implode(', ', $skip['missing'])) ?> fehlt.</li>
+            <?php endforeach; ?>
+        </ul>
+    </details>
+<?php endif; ?>
 <p class="hi-help">Die ersten zehn zu importierenden Einträge:</p>
 <div class="hi-table"><table><thead><tr><th>Artikel</th><th>Stück 2,5</th><th>Paar 2,5</th><th>Stück 2,3</th><th>Paar 2,3</th><th>Stück EK</th><th>Paar EK</th></tr></thead><tbody>
 <?php foreach (array_slice($plan['rows'],0,10) as $row): $values=array_column(unserialize($row['data'],['allowed_classes'=>false]),'value','key'); ?><tr><td><?= $escape($row['title']) ?></td><?php foreach (['PreisStueck2_5','PreisPaar2_5','PreisStueck2_3','PreisPaar2_3','PreisStueckEK','PreisPaarEK'] as $key): ?><td><?= $escape($values[$key]??'') ?></td><?php endforeach; ?></tr><?php endforeach; ?>
