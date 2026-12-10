@@ -40,14 +40,14 @@ final class PriceOdsReader
         $stream = fopen('php://temp', 'w+');
         try {
             fputcsv($stream, self::FIELDS, ';', '"', '');
-            $number = 1; $mapping = null; $warnings = []; $articleRows = []; $sourceRows = [];
+            $number = 1; $mapping = null; $warnings = []; $articleRows = []; $sourceRows = []; $etsyRow = null;
             foreach ($xpath->query('.//t:table-row', $sheet) as $row) {
                 if ($number > $last) { break; }
                 $repeat = max(1, (int)$row->getAttributeNS(self::T, 'number-rows-repeated'));
                 // Column A is checked independently of the selected export range.
                 $columnA = $xpath->query('./t:table-cell | ./t:covered-table-cell', $row)->item(0);
                 if ($columnA && preg_match('/\betsy\b/iu', trim($columnA->textContent))) {
-                    $warnings[] = 'Die Etsy-Markierung steht in A'.$number.'. Die Markierungszeile und alle folgenden ODS-Zeilen ab Zeile '.($number + 1).' werden nicht übernommen.';
+                    $etsyRow = $number;
                     break;
                 }
                 if ($number + $repeat > $first) {
@@ -93,7 +93,7 @@ final class PriceOdsReader
             }
             if ($mapping === null) { throw new \RuntimeException('Keine Preislisten-Kopfzeile im gewählten Bereich gefunden.'); }
             rewind($stream);
-            return ['csv'=>stream_get_contents($stream), 'warnings'=>$warnings, 'range'=>$range, 'articleRows'=>$articleRows, 'sourceRows'=>$sourceRows];
+            return ['csv'=>stream_get_contents($stream), 'warnings'=>$warnings, 'range'=>$range, 'articleRows'=>$articleRows, 'sourceRows'=>$sourceRows, 'etsyRow'=>$etsyRow];
         } finally { fclose($stream); }
     }
 }

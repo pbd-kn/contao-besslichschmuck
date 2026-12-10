@@ -76,6 +76,7 @@ final class PriceCsvBackend extends BackendModule
                     $preview['articleRows'] = $ods['articleRows'] ?? [];
                     $preview['odsRange'] = $ods['range'] ?? '';
                     $preview['odsWarnings'] = $ods['warnings'] ?? [];
+                    $preview['etsyRow'] = $ods['etsyRow'] ?? null;
                     $preview['sourceFile'] = $selectedFile;
                     $nonce = bin2hex(random_bytes(16));
                     $session->set('heike_price_csv_preview', ['nonce'=>$nonce,'plan'=>$preview]);

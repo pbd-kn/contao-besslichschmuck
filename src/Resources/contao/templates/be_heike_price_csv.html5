@@ -95,6 +95,9 @@
         </ul>
     </details>
 <?php endif; ?>
+<?php if (isset($plan['etsyRow'])): ?>
+    <p class="hi-note"><strong>Ende des ODS-Imports bei Etsy.</strong> Die Markierung steht in A<?= (int)$plan['etsyRow'] ?>. Die Markierungszeile und alle folgenden Zeilen ab ODS-Zeile <?= (int)$plan['etsyRow'] + 1 ?> werden nicht übernommen.</p>
+<?php endif; ?>
 <p class="hi-help">Die ersten zehn zu importierenden Einträge:</p>
 <div class="hi-table"><table><thead><tr><th>Artikel</th><th>Stück 2,5</th><th>Paar 2,5</th><th>Stück 2,3</th><th>Paar 2,3</th><th>Stück EK</th><th>Paar EK</th></tr></thead><tbody>
 <?php foreach (array_slice($plan['rows'],0,10) as $row): $values=array_column(unserialize($row['data'],['allowed_classes'=>false]),'value','key'); ?><tr><td><?= $escape($row['title']) ?></td><?php foreach (['PreisStueck2_5','PreisPaar2_5','PreisStueck2_3','PreisPaar2_3','PreisStueckEK','PreisPaarEK'] as $key): ?><td><?= $escape($values[$key]??'') ?></td><?php endforeach; ?></tr><?php endforeach; ?>
