@@ -295,7 +295,7 @@ class checkSchmuck extends \Contao\Backend {
     if (isset($varValue) && strlen(trim($varValue)) !=0 ) {
       $resArr=$this->getPreisFromPreisliste($varValue);
       if (count($resArr)==0) {
-        throw new Exception(sprintf($GLOBALS['TL_LANG'][$strName]['no_artikelexist'], $varValue)." anton");
+        \Contao\Message::addInfo('Warnung: ' . sprintf($GLOBALS['TL_LANG'][$strName]['no_artikelexist'], \Contao\StringUtil::specialchars($varValue)));
       }
      }
      return "";    
