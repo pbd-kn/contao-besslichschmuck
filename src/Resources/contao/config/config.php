@@ -8,7 +8,11 @@ $GLOBALS['BE_FFL']['schmuckartikel'] = 'schmuckartikel';
 $GLOBALS['BE_FFL']['comment'] = 'comment';
 
 
-unset($GLOBALS['BE_MOD']['table_management']['directory_heike_import']);
+unset(
+    $GLOBALS['BE_MOD']['table_management']['directory_import'],
+    $GLOBALS['BE_MOD']['table_management']['directory_heike_import'],
+    $GLOBALS['BE_MOD']['table_management']['directory_csv']
+);
 $GLOBALS['BE_MOD']['table_management']['heike_price_csv'] = ['callback' => \Pbdkn\ContaoBesslichschmuck\Backend\PriceCsvBackend::class];
 
 /**
