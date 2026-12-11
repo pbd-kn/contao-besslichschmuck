@@ -16,7 +16,7 @@ final class FrontendStylesListener
             return;
         }
 
-        $gallery = PageModel::findPublishedByIdOrAlias('anhaenger');
+        $gallery = PageModel::findPublishedByIdOrAlias('anhaenger')?->current();
         if ($gallery === null || (int) $gallery->id === (int) $page->id) {
             return;
         }
