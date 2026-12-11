@@ -104,9 +104,9 @@ class ContentSchmuckartikel extends \Contao\ContentElement
             $preise = $this->besslichUtil->getPreis($bestellnummer);
             $paarpreis = trim((string) ($preise['PreisPaar2_3'] ?? ''));
             $einzelpreis = trim((string) ($preise['PreisStueck2_3'] ?? ''));
-            if ($paarpreis !== '') { return $treffer[0] . ' paarpreis: ' . htmlspecialchars($paarpreis, ENT_QUOTES, 'UTF-8') . ' €'; }
-            if ($einzelpreis !== '') { return $treffer[0] . ' einzelpreis: ' . htmlspecialchars($einzelpreis, ENT_QUOTES, 'UTF-8') . ' €'; }
-            return $treffer[0] . ' Preis bitte nachfragen';
+            if ($paarpreis !== '') { return $treffer[0] . '<br>paarpreis: ' . htmlspecialchars($paarpreis, ENT_QUOTES, 'UTF-8') . ' €<br>'; }
+            if ($einzelpreis !== '') { return $treffer[0] . '<br>einzelpreis: ' . htmlspecialchars($einzelpreis, ENT_QUOTES, 'UTF-8') . ' €<br>'; }
+            return $treffer[0] . '<br>Preis bitte nachfragen<br>';
         };
 
         foreach (['text', 'artikelzusatz'] as $feld) {
