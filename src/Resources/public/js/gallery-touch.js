@@ -1,163 +1,83 @@
-// --- gallery-touch.js ---
-// Touch-Erweiterung für Contao GalleryCreator-Template
-// Kurzer Tap -> zeigt Detail in .logo
-// Longpress  -> Klick (onclick oder Event)
-// Verhindert Doppelanzeige unter dem Bild
-// 2025-11-11 final
+(() => {
+  const mobile = window.matchMedia("(max-width: 767.98px), (hover: none)");
+  let expanded;
 
-document.addEventListener("DOMContentLoaded", function () {
-  const isTouch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0;
-  if (!isTouch) return;
+  function closePreview(restoreFocus) {
+    if (!expanded) return;
 
-  // ---------- CSS (automatisch eingefügt) ----------
-  const css = `
-    .album_preview_item { position: relative; }
+    const { panel, content, source, link } = expanded;
+    source.append(...content.childNodes);
+    panel.remove();
+    link.setAttribute("aria-expanded", "false");
+    link.removeAttribute("aria-controls");
+    expanded = null;
 
-    .album_preview_item img {
-      touch-action: manipulation;
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+    if (restoreFocus) link.focus();
+  }
 
-    .album_preview_item .detail-img-zoom.iconborder {
-      outline: 2px solid rgba(0,0,0,0.25);
-      outline-offset: 2px;
-      box-shadow: 0 0 0 3px rgba(0,0,0,0.08);
-      border-radius: 8px;
-      transition: outline-color .2s ease, box-shadow .2s ease;
-    }
-
-    /* Wichtig: Artikel-Detail niemals im Album anzeigen */
-    .album_preview_item > .article-detail {
-      display: none !important;
-      visibility: hidden !important;
-      opacity: 0 !important;
-      height: 0 !important;
-      overflow: hidden !important;
-    }
-
-    .logo { position: relative; min-height: 1px; }
-
-    .logo .schmuck-detail-inside {
-      background: transparent;
-      padding: 1rem 1.25rem;
-      margin: .5rem 0;
-      max-height: 65vh;
-      overflow-y: auto;
-      animation: fadeIn 0.25s ease;
-    }
-    /* Abstand unter dem großen Bild in der Detailansicht (.logo-Bereich) */
-    .logo .detail_image,
-    .logo .detail_image .image_container,
-    .logo .detail_image img {
-      display: block;
-      margin-bottom: 1.5rem; /* etwas mehr Luft */
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .logo .schmuck-detail-inside::-webkit-scrollbar { width: 10px; }
-    .logo .schmuck-detail-inside::-webkit-scrollbar-thumb {
-      background: rgba(0,0,0,0.25);
-      border-radius: 6px;
-    }
-  `;
-  const styleEl = document.createElement("style");
-  styleEl.textContent = css;
-  document.head.appendChild(styleEl);
-
-  // ---------- LOGIK ----------
-  const itemSel   = ".album_preview_item";
-  const imgSel    = ".album_preview_item img";
-  const detailSel = ".article-detail";
-  const mainSel   = "#main";
-  const logoSel   = ".logo";
-
-  // Alle Detailboxen *sofort* verstecken (sicherer als CSS allein)
-  document.querySelectorAll(detailSel).forEach(el => {
-    el.style.display = "none";
-    el.style.visibility = "hidden";
-    el.style.opacity = "0";
-    el.style.height = "0";
-    el.style.overflow = "hidden";
+  mobile.addEventListener("change", () => {
+    closePreview(false);
+    document.querySelectorAll(".besslich-gallery .gallery-product").forEach((link) => {
+      if (mobile.matches) link.setAttribute("aria-expanded", "false");
+      else link.removeAttribute("aria-expanded");
+    });
   });
 
-  // Klicks blocken, außer nach Longpress
-  const allowClick = new WeakMap();
-  document.addEventListener("click", function (e) {
-    const img = e.target.closest(imgSel);
-    if (!img) return;
-    if (allowClick.get(img) === true) { allowClick.set(img, false); return; }
-    e.stopImmediatePropagation();
-    e.preventDefault();
-  }, true);
-
-  // Detail in .logo anzeigen
-  function showDetailBeside($img) {
-    if (typeof window.oldicon !== "undefined") jQuery(window.oldicon).removeClass("iconborder");
-    $img.addClass("iconborder");
-    window.oldicon = $img[0];
-
-    const $container = $img.closest(mainSel);
-    const containerRect = $container[0].getBoundingClientRect();
-    const $acl = $img.closest(itemSel);
-    const elemRect = $acl[0].getBoundingClientRect();
-    const offset = elemRect.top - containerRect.top;
-
-    const at = $acl.find(detailSel).html();
-
-    // In .logo schreiben
-    const $logo = $container.find(logoSel).html(at);
-    $logo.css({ position: "relative", top: offset + "px" }).focus();
-
-    // Sicherheit: eingebettetes Detail sofort unsichtbar machen
-    $acl.find(detailSel).css({
-      display: "none",
-      visibility: "hidden",
-      opacity: "0",
-      height: "0",
-      overflow: "hidden"
+  if (mobile.matches) {
+    document.querySelectorAll(".besslich-gallery .gallery-product").forEach((link) => {
+      link.setAttribute("aria-expanded", "false");
     });
   }
 
-  // Touch-Handling
-  jQuery(imgSel).each(function () {
-    const img = this;
-    let timer, isLong = false, fingerDown = false;
-    allowClick.set(img, false);
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest(".besslich-gallery .gallery-product");
+    if (!mobile.matches || !link || event.defaultPrevented ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 
-    img.addEventListener("touchstart", function (e) {
-      if (e.touches.length > 1) return;
-      fingerDown = true; isLong = false;
-      e.preventDefault();
+    const item = link.parentElement;
+    const source = link.nextElementSibling;
+    if (!source?.matches(".article-detail")) return;
 
-      timer = setTimeout(function () {
-        if (!fingerDown) return;
-        isLong = true;
-        allowClick.set(img, true);
+    event.preventDefault();
+    const alreadyOpen = expanded?.link === link;
+    closePreview(false);
+    if (alreadyOpen) return;
 
-        const onclick = img.getAttribute("onclick");
-        if (onclick) {
-          try { setTimeout(() => { eval(onclick); }, 0); } catch {}
-        }
-        const evt = new MouseEvent("click", { bubbles: true, cancelable: true });
-        img.dispatchEvent(evt);
-        setTimeout(() => allowClick.set(img, false), 0);
-      }, 800);
-    }, { passive: false });
+    const grid = item.parentElement;
+    const items = [...grid.children];
+    const index = items.indexOf(item);
+    const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    const lastInRow = Math.min(items.length, Math.ceil((index + 1) / columns) * columns) - 1;
 
-    img.addEventListener("touchend", function () {
-      fingerDown = false;
-      clearTimeout(timer);
-      if (!isLong) showDetailBeside(jQuery(img));
-    });
+    const panel = document.createElement("section");
+    panel.id = "besslich-gallery-preview";
+    panel.className = "besslich-inline-preview";
+    panel.setAttribute("aria-label", link.querySelector("img").alt);
 
-    img.addEventListener("touchmove", function () {
-      fingerDown = false;
-      clearTimeout(timer);
-    });
+    const content = document.createElement("div");
+    content.className = "besslich-preview-content";
+    content.append(...source.childNodes);
+    panel.append(content);
+
+    if (link.hasAttribute("data-detail-page")) {
+      const detailLink = document.createElement("a");
+      detailLink.className = "besslich-preview-action";
+      detailLink.href = link.href;
+      detailLink.textContent = "Zur Artikelseite";
+      panel.append(detailLink);
+    }
+
+    const close = document.createElement("button");
+    close.className = "besslich-preview-action";
+    close.type = "button";
+    close.textContent = "Schließen";
+    close.addEventListener("click", () => closePreview(true));
+    panel.append(close);
+
+    items[lastInRow].after(panel);
+    link.setAttribute("aria-expanded", "true");
+    link.setAttribute("aria-controls", panel.id);
+    expanded = { panel, content, source, link };
+    panel.scrollIntoView({ block: "nearest" });
   });
-});
+})();

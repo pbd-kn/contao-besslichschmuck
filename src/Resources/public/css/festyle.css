@@ -458,3 +458,112 @@ li {
 }
 
 }  /* end media print */
+
+.besslich-gallery .gallery-product {
+  display: inline-block;
+  background: transparent;
+  border-radius: 50%;
+}
+
+.besslich-gallery .gallery-product:focus-visible,
+.besslich-gallery .gallery-product[aria-expanded="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media screen and (max-width: 767.98px), screen and (hover: none) {
+  .schmuckseite:has(.besslich-gallery) > .schmuckseite_logo {
+    display: none;
+  }
+
+  .schmuckseite:has(.besslich-gallery) > .schmuckseite_gal {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .besslich-gallery .list_albums {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .besslich-gallery .list_albums > li + li {
+    margin-top: 1.25rem;
+  }
+
+  .besslich-gallery .list_albums h2 {
+    margin-bottom: .5rem;
+    font-size: 1.125rem;
+  }
+
+  .besslich-gallery .album_preview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .625rem;
+  }
+
+  .besslich-gallery .gallery-product,
+  .besslich-gallery .gallery-product img {
+    display: block;
+  }
+
+  .besslich-gallery .gallery-product img {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .besslich-gallery .besslich-inline-preview {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: .875rem;
+    border-radius: .65rem;
+    background: var(--pb-body-bg, #f4e4e9);
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    scroll-margin: 1rem;
+  }
+
+  .besslich-gallery .besslich-inline-preview .schmuck-detail-inside {
+    width: auto;
+    height: auto;
+    padding: 0;
+    line-height: inherit;
+  }
+
+  .besslich-gallery .besslich-inline-preview .detail_beschreibung {
+    display: block;
+  }
+
+  .besslich-gallery .besslich-inline-preview .detail-linkback {
+    display: none;
+  }
+
+  .besslich-gallery .besslich-inline-preview .detail_image img,
+  .besslich-gallery .besslich-inline-preview .schmuck-detail-inside > img {
+    display: block;
+    float: none;
+    width: min(100%, 16rem);
+    height: auto;
+    margin: 0 auto 1rem;
+  }
+
+  .besslich-gallery .besslich-preview-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: .5rem .5rem 0 0;
+    padding: 0 .75rem;
+    border: 1px solid currentColor;
+    border-radius: .5rem;
+    background: var(--pb-container-bg, #fff);
+    color: inherit;
+    font: inherit;
+  }
+}
