@@ -76,10 +76,26 @@ class DetailArtikelDisplay extends Module
           $arrPiclistPaths[] = $objFile->path;
           $schmuckArtikelPfad=$objFile->path;    // dies wird als ersatz im Button bei videos angezeigt
         } else $debugtxt.="Bild zum Original: $name nicht vorhanden <br>";
-        $this->Template->text=$schmuckArtikel->text;
         $this->Template->name=$name;
-        $this->Template->artikelzusatz=$schmuckArtikel->artikelzusatz;
+//        $this->Template->text=$schmuckArtikel->text;
+//        $this->Template->artikelzusatz=$schmuckArtikel->artikelzusatz;
+        $muster = '/\bbest\.\h*-?\h*nr\.(?:\h|&nbsp;|&#160;)+([^\s<]+?)(?=\h|&nbsp;|&#160;|\R|<br\s*\/?>|<\/?p\s*>|\z)/iu';
 
+        $preisErgaenzen = function (array $treffer): string {
+            $bestellnummer = $treffer[1];
+            $preise = $this->besslichUtil->getPreis($bestellnummer);
+            $paarpreis = trim((string) ($preise['PreisPaar2_3'] ?? ''));
+            $einzelpreis = trim((string) ($preise['PreisStueck2_3'] ?? ''));
+            if ($paarpreis !== '') { return $treffer[0] . '<br>paarpreis: ' . htmlspecialchars($paarpreis, ENT_QUOTES, 'UTF-8') . ' €<br>'; }
+            if ($einzelpreis !== '') { return $treffer[0] . '<br>einzelpreis: ' . htmlspecialchars($einzelpreis, ENT_QUOTES, 'UTF-8') . ' €<br>'; }
+            return $treffer[0] . '<br>Preis bitte nachfragen<br>';
+        };
+
+        foreach (['text', 'artikelzusatz'] as $feld) {
+            $text = (string) ($schmuckArtikel->{$feld} ?? '');
+            $this->Template->{$feld} =
+            preg_replace_callback($muster, $preisErgaenzen, $text) ?? $text;
+        }
         // detailAlbum anhand des Alias suchen
         $albumAlias = "$name-detail";
           // suchen ob ein detail-directory existiert
