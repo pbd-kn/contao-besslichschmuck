@@ -63,7 +63,9 @@
       const detailLink = document.createElement("a");
       detailLink.className = "besslich-preview-action";
       detailLink.href = link.href;
-      detailLink.textContent = "Zur Artikelseite";
+      const label = document.createElement("span");
+      label.append("Detail", document.createElement("br"), "Anfrage");
+      detailLink.append(label);
       panel.append(detailLink);
     }
 
