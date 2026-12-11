@@ -13,6 +13,7 @@ use Pbdkn\ContaoBesslichschmuck\Util\BesslichUtil;
  * Table tl_content
  */
 $strName = 'tl_content';
+$GLOBALS['TL_DCA'][$strName]['config']['onsubmit_callback'][] = ['checkSchmuck', 'syncSchmuckartikelImage'];
  
  
 /* Palettes 
@@ -172,6 +173,20 @@ class checkSchmuck extends \Contao\Backend {
   public  $uuid = '';  
   public static $schmuckpath = '';  
   // prueft ob value in artikelliste und in Gallery Creator
+
+  public function syncSchmuckartikelImage(DataContainer $dc): void
+  {
+    $content = \Contao\ContentModel::findByPk($dc->id);
+    if ($content === null || $content->type !== 'schmuckartikel') {
+      return;
+    }
+
+    $picture = (new \Pbdkn\ContaoBesslichschmuck\Resources\contao\classes\GC_Helper())->getPicture($content->schmuckartikelname);
+    if (!empty($picture['uuid']) && $content->singleSRC !== $picture['uuid']) {
+      $content->singleSRC = $picture['uuid'];
+      $content->save();
+    }
+  }
 
   public function loadSchmuckartikel ($varValue, DataContainer $dc) {
 

@@ -86,26 +86,18 @@ class BesslichUtil
       $html.=$c->tbody();      
       foreach ($arrNamen as $name) {
         $arrPr=$this->getPreis($name);
-        $PreisStueck=@$arrPr[$indStueck]; 
-        $PreisPaar=@$arrPr[$indPaar];
-        if ((isset($PreisStueck) && strlen(trim($PreisStueck))!=0)) $einzelDa=true; else $einzelDa=false;
-        if ((isset($PreisPaar) && strlen(trim($PreisPaar))!=0)) $paarDa=true; else $paarDa=false;
-        //$html.="name $name PreisStueck $PreisStueck PreisPaar $PreisPaar<br>";
+        $preisPaar = trim($arrPr[$indPaar] ?? '');
+        $preisStueck = trim($arrPr[$indStueck] ?? '');
+        if ($preisPaar === '' && $preisStueck === '') {
+          continue;
+        }
+
         $html.=$c->tr();
-        if ($einzelDa ||$paarDa)           
-        {
-          $html.=$c->td(array('class'=>'tl_preisliste tl_preislisteName '),"$name:");
-          if ($einzelDa) {
-            $cl="tl_preisliste tl_preislisteStueckPr";
-            if ($paarDa) $cl.=" tl_preislisteEinzelBefore";
-            $html.=$c->td(array('class'=>$cl),"$PreisStueck €");
-          }
-          if ($paarDa) {
-            $cl="tl_preisliste tl_preislistePaarPr";
-            if ($einzelDa) $cl.=" tl_preislistePaarBefore";
-            $html.=$c->td(array('class'=>$cl),"$PreisPaar €");
-          }
-//          $html.='<br>';
+        $html.=$c->td(array('class'=>'tl_preisliste tl_preislisteName '),"$name:");
+        if ($preisPaar !== '') {
+          $html.=$c->td(array('class'=>'tl_preisliste tl_preislistePaarPr'),"paar $preisPaar €");
+        } else {
+          $html.=$c->td(array('class'=>'tl_preisliste tl_preislisteStueckPr'),"$preisStueck €");
         }
         $html.=$c->end_tr();
       }

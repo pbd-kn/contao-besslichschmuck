@@ -85,33 +85,48 @@ class ContentSchmuckartikel extends \Contao\ContentElement
      */
     private function genFeOutput()
     {
-      // Bild erzeugen
-      $c=$this->cgi;                    // create cgi
-      $objFile = \Contao\FilesModel::findByUuid($this->singleSRC);
-      if ($objFile !== null)
-	  {
-	    $path = $objFile->path;
-        $im = "<figure class='image_container'>";
-        $im .=  "<img src='$path'>";
-        $im .= "</figure>";
-        $this->Template->schmuckImage=$im;
-        //echo "<br>" . $this->caption;
-      } else {
-        $this->Template->schmuckImage="";
-      }
-/*
-      $preisArtikelNamen=[];
-      $preisArtikelNamen[]=$this->schmuckartikelname;
-      
-      if (isset($this->preisliste) &&  ($this->preisliste!= '')) {  // prüfen ob zusaetzliche Preise  da  
-            $arr =  deserialize($this->preisliste, true);  // preisliste ist die eingabe von mehreren Namen fuer die die Preise angezeigtwerden soll
-            foreach ($arr as $k=>$v) {
-              $preisArtikelNamen[]=$v;
-            }   
-      }
-      //$this->Template->divpreisliste=$this->besslichUtil->createPreislisteRender('23',$preisArtikelNamen);
-*/
-      $this->Template->divpreisliste='<strong>preise</strong><br>'.$this->besslichUtil->createFullPreislisteRender('23',$this->schmuckartikelname,$this->preisliste);
+        /* originaltext preis aud bestellnummer bestimmen
+            Der reguläre Ausdruck sucht nach best.nr. gefolgt von einer Bestellnummer.
+            `\b`  Wortgrenze vor `best`. So beginnt die Suche am Anfang eines Wortes. 
+            `best\.`  Die Buchstaben `best` mit einem Punkt. `\.` steht für einen wörtlichen Punkt. 
+            `\h*`  Null oder mehr horizontale Leerzeichen. Damit passen `best.nr.` und `best. nr.`. 
+            `nr\.`  Die Buchstaben `nr` mit einem Punkt. 
+            `(?:\h\|&nbsp;\|&#160;)*`  Null oder mehr horizontale Leerzeichen oder die HTML-Schreibweisen `&nbsp;` und `&#160;`. `(?:...)` 
+                                        fasst die Alternativen zusammen, ohne einen zusätzlichen Eintrag in `$treffer` anzulegen. 
+            `([a-z0-9][a-z0-9_-]*)`  Die Bestellnummer. Sie beginnt mit einem Buchstaben von `a` bis `z` oder einer Ziffer. Danach dürfen auch Unterstriche und Bindestriche folgen. 
+            `/iu`  Der letzte `/` schließt das Muster ab. `i` ignoriert Groß- und Kleinschreibung, `u` verarbeitet den Text als UTF‑8. 
+        */
+        //$muster = '/\bbest\.\h*nr\.(?:\h|&nbsp;|&#160;)*([a-z0-9][a-z0-9_-]*)/iu';
+        $muster = '/\bbest\.\h*-?\h*nr\.(?:\h|&nbsp;|&#160;)+([^\s<]+?)(?=\h|&nbsp;|&#160;|\R|<br\s*\/?>|<\/?p\s*>|\z)/iu';
+
+        $preisErgaenzen = function (array $treffer): string {
+            $bestellnummer = $treffer[1];
+            $preise = $this->besslichUtil->getPreis($bestellnummer);
+            $paarpreis = trim((string) ($preise['PreisPaar2_3'] ?? ''));
+            $einzelpreis = trim((string) ($preise['PreisStueck2_3'] ?? ''));
+            if ($paarpreis !== '') { return $treffer[0] . ' paarpreis: ' . htmlspecialchars($paarpreis, ENT_QUOTES, 'UTF-8') . ' €'; }
+            if ($einzelpreis !== '') { return $treffer[0] . ' einzelpreis: ' . htmlspecialchars($einzelpreis, ENT_QUOTES, 'UTF-8') . ' €'; }
+            return $treffer[0] . ' Preis bitte nachfragen';
+        };
+
+        foreach (['text', 'artikelzusatz'] as $feld) {
+            $text = (string) $this->Template->{$feld};
+            $this->Template->{$feld} = preg_replace_callback($muster, $preisErgaenzen, $text) ?? $text;
+        }
+        // Bild erzeugen
+        $c=$this->cgi;                    // create cgi
+        $objFile = \Contao\FilesModel::findByUuid($this->singleSRC);
+        if ($objFile !== null) {
+	        $path = $objFile->path;
+            $im = "<figure class='image_container'>";
+            $im .=  "<img src='$path'>";
+            $im .= "</figure>";
+            $this->Template->schmuckImage=$im;
+            //echo "<br>" . $this->caption;
+        } else {
+            $this->Template->schmuckImage="";
+        }
+        $this->Template->divpreisliste='<strong>preise</strong><br>'.$this->besslichUtil->createFullPreislisteRender('23',$this->schmuckartikelname,$this->preisliste);
     }
 }
 
