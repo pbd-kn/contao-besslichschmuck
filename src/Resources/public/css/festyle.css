@@ -554,16 +554,37 @@ li {
     margin: 0 auto 1rem;
   }
 
+  .besslich-gallery .besslich-preview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: .625rem;
+    margin-top: 1rem;
+  }
+
   .besslich-gallery .besslich-preview-action {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    margin: .5rem .5rem 0 0;
-    padding: 0 .75rem;
+    justify-content: center;
+    min-width: 7rem;
+    min-height: 48px;
+    margin: 0;
+    padding: .375rem .75rem;
     border: 1px solid currentColor;
     border-radius: .5rem;
     background: var(--pb-container-bg, #fff);
     color: inherit;
     font: inherit;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .besslich-gallery .besslich-preview-actions > a {
+    background: #654752;
+    border-color: #654752;
+    color: #fff;
+    font-weight: 600;
   }
 }

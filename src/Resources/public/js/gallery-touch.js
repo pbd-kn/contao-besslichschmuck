@@ -59,6 +59,9 @@
     content.append(...source.childNodes);
     panel.append(content);
 
+    const actions = document.createElement("div");
+    actions.className = "besslich-preview-actions";
+
     if (link.hasAttribute("data-detail-page")) {
       const detailLink = document.createElement("a");
       detailLink.className = "besslich-preview-action";
@@ -66,7 +69,7 @@
       const label = document.createElement("span");
       label.append("Detail", document.createElement("br"), "Anfrage");
       detailLink.append(label);
-      panel.append(detailLink);
+      actions.append(detailLink);
     }
 
     const close = document.createElement("button");
@@ -74,7 +77,8 @@
     close.type = "button";
     close.textContent = "Schließen";
     close.addEventListener("click", () => closePreview(true));
-    panel.append(close);
+    actions.append(close);
+    panel.append(actions);
 
     items[lastInRow].after(panel);
     link.setAttribute("aria-expanded", "true");
