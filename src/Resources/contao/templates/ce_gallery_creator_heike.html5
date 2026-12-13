@@ -24,7 +24,8 @@ global $objPage;
     
     jQuery(document).ready(function(){
       //reloadImages();                 // Bilder verspätet nachladen s. Hilfsfunktionen
-      jQuery('.detail-img-zoom').hover(function() {
+      jQuery('.besslich-gallery .gallery-product > .detail-img-zoom').hover(function() {
+        if (window.matchMedia('(max-width: 767.98px), (hover: none)').matches) return;
         if ( typeof oldicon !== 'undefined') {
           jQuery(oldicon).removeClass('iconborder');  // wenn noch ein icon vorhanden ist lösche es
         }
@@ -82,6 +83,7 @@ global $objPage;
 EOT;
  
     echo  $mein_init_txt."\n";
+    echo '<script defer src="bundles/contaobesslichschmuck/js/gallery-touch.js"></script>';
     
     $this->getMetaContent = function($id) {      // zu was das benötigt wird weiß ich nicht
       return NULL;
@@ -119,9 +121,9 @@ EOT;
           if (strlen($artikel_detail) == 0 || (strpos($artikel_detail, "existiert leider nicht")) !== FALSE) 
           { 
 //echo "artikel nicht da";
-            $artikel_detail = "<div class='schmuck-detail schmuck-detail-inside>";
-            $artikel_detail .= "<img  class='detail-img-zoom' src='" . $Picture['path'] . "' />";
-            $artikel_detail .= "Keine Artikelbeschreibung für $name";
+            $artikel_detail = "<div class='schmuck-detail'>";
+            $artikel_detail .= "<img src='" . \Contao\StringUtil::specialchars($Picture['path']) . "' alt='" . $Picture['alt'] . "'>";
+            $artikel_detail .= "<p>Keine Artikelbeschreibung für " . \Contao\StringUtil::specialchars($name) . "</p>";
             $artikel_detail .= "</div>";
             $artikel_da=false;     // keine Artikelbeschreibung da
           } else {
@@ -130,19 +132,18 @@ EOT;
           // in artikel_detail ist der gerendrte Artikel
           echo "<div class='album_preview_item'>\n";            // flex item
 //echo "album_preview_item  Picture['name'] " . $Picture['filename'] . "  <br>";  
-          $urldetail="";
-          if ($detailseite_da && $artikel_da) {            // seite und artikel vorhanden
-            $parameter = "?name=$name&page=full" ;   // fuer link Detail-seitenaufruf
-            $urldetail = "{{link_url::$detailseite}}$parameter";  // aufbereitete Url für detailseite
-            $onc="onClick='location.href=\"$urldetail\"'";
-//echo "<br>p = $parameter<br>urldetail $urldetail<br>";
-          } else {  
-            $onc = "";   // onClick auf image
-          }
-          echo "<img   class='detail-img-zoom' loading='lazy' src='" . $Picture['path'] . "' alt='" . $Picture['alt'] . "'  $onc/>\n";
+          $hasDetailPage = $detailseite_da && $artikel_da;
+          $imagePath = \Contao\StringUtil::specialchars($Picture['path']);
+          $href = $hasDetailPage
+            ? "{{link_url::$detailseite}}?name=" . rawurlencode($name) . "&amp;page=full"
+            : $imagePath;
+          $description = $Picture['alt'] ?: \Contao\StringUtil::specialchars($name);
+          echo "<a class='gallery-product' href='$href'" . ($hasDetailPage ? " data-detail-page" : "") . ">";
+          echo "<img class='detail-img-zoom' loading='lazy' src='$imagePath' alt='$description'></a>\n";
           // versteckter div für die Detail Darstellung ausgeben div wird per hover js s. oben auf .logo eingeblendet
           $atd=str_replace ( "schmuck-detail" , "schmuck-detail-inside" , $artikel_detail );   //  dient dazu, dass durch die versteckten divs kein zoom ausgelöst wird
           echo "<div class='article-detail' style='display:none'>$atd</div>";
+          echo "</div>\n";
         }  // foreach pictures
       } // end arrPictures
     } // end displayimages
@@ -162,7 +163,7 @@ EOT;
     $gcPictureSortingDirection=($this->data['gcPictureSortingDirection'] ?? null) === 'DESC' ? 'DESC' : 'ASC';
 //echo 'gcPictureSorting: '.$gcPictureSorting.' gcPictureSortingDirection: '.$gcPictureSortingDirection.'<br>';
     
-    echo '<div class="' . \Contao\StringUtil::specialchars($this->element_css_classes . ' gallery_creator block') . '"' . ($this->element_html_id ? ' id="' . \Contao\StringUtil::specialchars($this->element_html_id) . '"' : '') . '>';
+    echo '<div class="' . \Contao\StringUtil::specialchars($this->element_css_classes . ' gallery_creator besslich-gallery block') . '"' . ($this->element_html_id ? ' id="' . \Contao\StringUtil::specialchars($this->element_html_id) . '"' : '') . '>';
 
       if (!empty($this->headline['text'])) {
         echo "<" . $this->headline['tag_name'] . ">" . $this->headline['text'] . "</" . $this->headline['tag_name'] . ">";
@@ -238,7 +239,3 @@ EOT;
   // autoitem nicht ausgewertet!!
   //--------------ITEMs vorhanden---------------------------------------------------------------- 
 ?>
-
-<!-- Variante A – Long-Touch-Script aus dem Bundle contaobesslichschmuck 
-dieses script soll verhindern, dass beim smartphone beim srollen nicht aus versehen ein touch event ausgelöst wird -->
-<script src="<?= 'bundles/contaobesslichschmuck/js/gallery-touch.js'; ?>"></script>
