@@ -3,6 +3,14 @@
 
 /* styling Preisliste */
 
+  .tablepreistabelle {
+    border-spacing: 0;
+  }
+
+  .detailanfrage .tablepreistabelle td {
+    padding-left: 0;
+  }
+
   .tl_preisliste {
      display: inline-block;                 /* damit width Angabe wirkt */
   }

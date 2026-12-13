@@ -97,6 +97,7 @@ class ContentSchmuckartikel extends \Contao\ContentElement
             `/iu`  Der letzte `/` schließt das Muster ab. `i` ignoriert Groß- und Kleinschreibung, `u` verarbeitet den Text als UTF‑8. 
         */
         //$muster = '/\bbest\.\h*nr\.(?:\h|&nbsp;|&#160;)*([a-z0-9][a-z0-9_-]*)/iu';
+/*
         $muster = '/\bbest\.\h*-?\h*nr\.(?:\h|&nbsp;|&#160;)+([^\s<]+?)(?=\h|&nbsp;|&#160;|\R|<br\s*\/?>|<\/?p\s*>|\z)/iu';
 
         $preisErgaenzen = function (array $treffer): string {
@@ -113,6 +114,15 @@ class ContentSchmuckartikel extends \Contao\ContentElement
             $text = (string) $this->Template->{$feld};
             $this->Template->{$feld} = preg_replace_callback($muster, $preisErgaenzen, $text) ?? $text;
         }
+*/
+        $this->Template->text .= $this->besslichUtil->createPreislisteRender ('23', [$this->schmuckartikelname]) . '<br>';
+        $preisArtikelNamen = array_merge( $preisArtikelNamen ?? [], \Contao\StringUtil::deserialize($this->preisliste ?? '', true) );
+        $ausgefuellteNamen = array_filter(  $preisArtikelNamen ?? [],static fn ($name) => trim((string) $name) !== '');
+
+        if (!empty($ausgefuellteNamen)) {
+            // Mindestens ein Name ist ausgefüllt.
+            $this->Template->artikelzusatz .= $this->besslichUtil->createPreislisteRender ('23', $ausgefuellteNamen) . '<br>';
+        }        
         // Bild erzeugen
         $c=$this->cgi;                    // create cgi
         $objFile = \Contao\FilesModel::findByUuid($this->singleSRC);
@@ -126,7 +136,7 @@ class ContentSchmuckartikel extends \Contao\ContentElement
         } else {
             $this->Template->schmuckImage="";
         }
-        $this->Template->divpreisliste='<strong>preise</strong><br>'.$this->besslichUtil->createFullPreislisteRender('23',$this->schmuckartikelname,$this->preisliste);
+//        $this->Template->divpreisliste='<strong>preise</strong><br>'.$this->besslichUtil->createPreislisteRender('23', array_merge([$this->schmuckartikelname], $ausgefuellteNamen));
     }
 }
 

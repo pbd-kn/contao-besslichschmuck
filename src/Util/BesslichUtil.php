@@ -93,11 +93,11 @@ class BesslichUtil
         }
 
         $html.=$c->tr();
-        $html.=$c->td(array('class'=>'tl_preisliste tl_preislisteName '),"$name:");
+//        $html.=$c->td(array('class'=>'tl_preisliste tl_preislisteName '),"$name:");
         if ($preisPaar !== '') {
-          $html.=$c->td(array('class'=>'tl_preisliste tl_preislistePaarPr'),"paar $preisPaar €");
+          $html.=$c->td(array('class'=>'tl_preisliste tl_preislistePaarPr'),"preis $name: paar $preisPaar €");
         } else {
-          $html.=$c->td(array('class'=>'tl_preisliste tl_preislisteStueckPr'),"$preisStueck €");
+          $html.=$c->td(array('class'=>'tl_preisliste tl_preislisteStueckPr'),"preis $name: einzel $preisStueck €");
         }
         $html.=$c->end_tr();
       }

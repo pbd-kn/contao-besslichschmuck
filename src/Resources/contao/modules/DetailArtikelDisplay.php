@@ -77,8 +77,9 @@ class DetailArtikelDisplay extends Module
           $schmuckArtikelPfad=$objFile->path;    // dies wird als ersatz im Button bei videos angezeigt
         } else $debugtxt.="Bild zum Original: $name nicht vorhanden <br>";
         $this->Template->name=$name;
-//        $this->Template->text=$schmuckArtikel->text;
-//        $this->Template->artikelzusatz=$schmuckArtikel->artikelzusatz;
+        $this->Template->text = (string) ($schmuckArtikel->text ?? '');
+        $this->Template->artikelzusatz = (string) ($schmuckArtikel->artikelzusatz ?? '');
+/*
         $muster = '/\bbest\.\h*-?\h*nr\.(?:\h|&nbsp;|&#160;)+([^\s<]+?)(?=\h|&nbsp;|&#160;|\R|<br\s*\/?>|<\/?p\s*>|\z)/iu';
 
         $preisErgaenzen = function (array $treffer): string {
@@ -96,6 +97,15 @@ class DetailArtikelDisplay extends Module
             $this->Template->{$feld} =
             preg_replace_callback($muster, $preisErgaenzen, $text) ?? $text;
         }
+*/
+        $this->Template->text .= $this->besslichUtil->createPreislisteRender('23', [$name]) . '<br>';
+        $preisArtikelNamen = \Contao\StringUtil::deserialize($schmuckArtikel->preisliste ?? '', true);
+        $ausgefuellteNamen = array_filter($preisArtikelNamen, static fn ($name) => trim((string) $name) !== '');
+
+        if (!empty($ausgefuellteNamen)) {
+            $this->Template->artikelzusatz .= $this->besslichUtil->createPreislisteRender('23', $ausgefuellteNamen) . '<br>';
+        }
+
         // detailAlbum anhand des Alias suchen
         $albumAlias = "$name-detail";
           // suchen ob ein detail-directory existiert
@@ -239,7 +249,7 @@ class DetailArtikelDisplay extends Module
       }
       //$this->Template->divpreisliste='<strong>preise</strong><br>'.$this->besslichUtil->createPreislisteRender('23',$preisArtikelNamen);
 */
-      $this->Template->divpreisliste='<strong>preise</strong><br>'.$this->besslichUtil->createFullPreislisteRender('23',$name,$schmuckArtikel->preisliste);
+//      $this->Template->divpreisliste='<strong>preise</strong><br>'.$this->besslichUtil->createFullPreislisteRender('23',$name,$schmuckArtikel->preisliste);
         
         //echo 'preisListenArray count: '.$preisListenArray.'<br>';                                            
 
