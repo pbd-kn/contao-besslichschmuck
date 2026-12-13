@@ -7,6 +7,7 @@
     border-spacing: 0;
   }
 
+  .detail_beschreibung .tablepreistabelle td,
   .detailanfrage .tablepreistabelle td {
     padding-left: 0;
   }
