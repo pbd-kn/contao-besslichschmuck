@@ -98,7 +98,13 @@ class DetailArtikelDisplay extends Module
             preg_replace_callback($muster, $preisErgaenzen, $text) ?? $text;
         }
 */
-        $this->Template->text .= $this->besslichUtil->createPreislisteRender('23', [$name]) . '<br>';
+        $beschreibung = $this->Template->text;
+        $beschreibung = preg_replace(
+            '/(?:\s*<p>(?:\s|&nbsp;|&#160;|\x{00A0}|<br\s*\/?>)*<\/p>)+\s*\z/iu',
+            '',
+            $beschreibung
+        ) ?? $beschreibung;
+        $this->Template->text = $beschreibung . $this->besslichUtil->createPreislisteRender('23', [$name]) . '<br>';
         $this->Template->artikelzusatz = $this->besslichUtil->ergaenzePreiseImArtikelzusatz(
             $this->Template->artikelzusatz
         );
