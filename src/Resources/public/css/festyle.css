@@ -468,6 +468,11 @@ li {
 
 }  /* end media print */
 
+.detailanfrage .detail_header {
+  background-color: var(--hb-pink);
+  color: var(--pb-text-color);
+}
+
 .besslich-gallery .gallery-product {
   display: inline-block;
   background: transparent;
@@ -582,8 +587,8 @@ li {
     padding: .375rem .75rem;
     border: 1px solid currentColor;
     border-radius: .5rem;
-    background: var(--pb-container-bg, #fff);
-    color: inherit;
+    background-color: var(--hb-pink);
+    color: var(--pb-text-color);
     font: inherit;
     line-height: 1.15;
     text-align: center;
@@ -591,9 +596,6 @@ li {
   }
 
   .besslich-gallery .besslich-preview-actions > a {
-    background: #654752;
-    border-color: #654752;
-    color: #fff;
     font-weight: 600;
   }
 }
