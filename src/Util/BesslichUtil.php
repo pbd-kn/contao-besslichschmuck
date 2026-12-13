@@ -38,6 +38,31 @@ class BesslichUtil
   {
     return $this->priceDirectory->get($artikel);
   }
+
+  public function ergaenzePreiseImArtikelzusatz(string $text): string
+  {
+    $muster = '/(\bbest\.\h*-?\h*nr\.(?:\h|&nbsp;|&#160;)+([^\s<]+?)(?=\s|&nbsp;|&#160;|<|\z).*?)(<br\s*\/?>|<\/p\s*>|\R|\z)/isu';
+
+    return preg_replace_callback($muster, function (array $treffer): string {
+      $bestellnummer = $treffer[2];
+      $preise = $this->getPreis($bestellnummer);
+      $paarpreis = trim($preise['PreisPaar2_3'] ?? '');
+      $stueckpreis = trim($preise['PreisStueck2_3'] ?? '');
+      if ($paarpreis === '' && $stueckpreis === '') {
+        return $treffer[0];
+      }
+
+      $preistext = $paarpreis !== '' ? "paar $paarpreis" : "einzel $stueckpreis";
+      $preiszeile = htmlspecialchars("preis $bestellnummer: $preistext €", ENT_QUOTES, 'UTF-8');
+
+      $zeilenende = $treffer[3];
+      if ($zeilenende !== '' && $zeilenende[0] !== '<') {
+        $zeilenende = '<br>' . $zeilenende;
+      }
+
+      return $treffer[1] . '<br>' . $preiszeile . $zeilenende;
+    }, $text) ?? $text;
+  }
   /*
    * erzeugt eine gerenderte Preisliste 
    *              für den $schmuckartikel

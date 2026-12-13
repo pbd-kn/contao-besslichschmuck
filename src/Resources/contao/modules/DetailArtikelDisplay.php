@@ -99,12 +99,9 @@ class DetailArtikelDisplay extends Module
         }
 */
         $this->Template->text .= $this->besslichUtil->createPreislisteRender('23', [$name]) . '<br>';
-        $preisArtikelNamen = \Contao\StringUtil::deserialize($schmuckArtikel->preisliste ?? '', true);
-        $ausgefuellteNamen = array_filter($preisArtikelNamen, static fn ($name) => trim((string) $name) !== '');
-
-        if (!empty($ausgefuellteNamen)) {
-            $this->Template->artikelzusatz .= $this->besslichUtil->createPreislisteRender('23', $ausgefuellteNamen) . '<br>';
-        }
+        $this->Template->artikelzusatz = $this->besslichUtil->ergaenzePreiseImArtikelzusatz(
+            $this->Template->artikelzusatz
+        );
 
         // detailAlbum anhand des Alias suchen
         $albumAlias = "$name-detail";

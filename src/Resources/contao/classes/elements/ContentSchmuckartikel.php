@@ -116,13 +116,9 @@ class ContentSchmuckartikel extends \Contao\ContentElement
         }
 */
         $this->Template->text .= $this->besslichUtil->createPreislisteRender ('23', [$this->schmuckartikelname]) . '<br>';
-        $preisArtikelNamen = array_merge( $preisArtikelNamen ?? [], \Contao\StringUtil::deserialize($this->preisliste ?? '', true) );
-        $ausgefuellteNamen = array_filter(  $preisArtikelNamen ?? [],static fn ($name) => trim((string) $name) !== '');
-
-        if (!empty($ausgefuellteNamen)) {
-            // Mindestens ein Name ist ausgefüllt.
-            $this->Template->artikelzusatz .= $this->besslichUtil->createPreislisteRender ('23', $ausgefuellteNamen) . '<br>';
-        }        
+        $this->Template->artikelzusatz = $this->besslichUtil->ergaenzePreiseImArtikelzusatz(
+            (string) $this->Template->artikelzusatz
+        );
         // Bild erzeugen
         $c=$this->cgi;                    // create cgi
         $objFile = \Contao\FilesModel::findByUuid($this->singleSRC);
